@@ -24,14 +24,14 @@ npx wrangler deploy
 ```
 Atur di Worker > Settings > Variables and Secrets:
 - Secret `GH_TOKEN`: token GitHub
-- Secret `BUILD_KEY`: kunci akses rahasia buatan sendiri
+- Secret `ALLOWED_EMAIL`: satu alamat email yang diizinkan mengakses builder
 - Variable `GH_OWNER`: username pemilik repo
 - Variable `GH_REPO`: `web-to-apk`
 - Variable `GH_WORKFLOW`: `build-apk.yml`
 - Variable `GH_BRANCH`: `main`
 
 ## 4. Gunakan converter
-Buka URL Worker. Isi URL HTTPS website, nama aplikasi, package name, gambar ikon dari galeri (opsional), warna tema, warna splash, dan BUILD_KEY. Tekan Buat APK. Link GitHub Actions akan muncul. Buka run yang selesai dan unduh artifact `WEB-TO-APK`, lalu ekstrak ZIP untuk mendapatkan APK.
+Buka URL Worker. Isi URL HTTPS website, nama aplikasi, package name, gambar ikon dari galeri (opsional), warna tema, warna splash, dan email yang sama dengan nilai `ALLOWED_EMAIL`. Tekan Buat APK. Link GitHub Actions akan muncul. Buka run yang selesai dan unduh artifact `WEB-TO-APK`, lalu ekstrak ZIP untuk mendapatkan APK.
 
 ## 5. APK release signed (opsional)
 Untuk mengaktifkan release signed, buat Android keystore milik sendiri dan simpan ke GitHub repository Settings > Secrets and variables > Actions:
@@ -49,3 +49,12 @@ Jangan kehilangan keystore dan password: pembaruan aplikasi Android harus menggu
 - Riwayat proses berada di GitHub Actions, belum ada riwayat build tersimpan dalam dashboard converter.
 - ZIP/HTML upload sebagai sumber aplikasi belum didukung; versi ini menerima URL website.
 - Gunakan hanya website yang kamu miliki atau berhak bungkus.
+
+
+## 6. Akses menggunakan email
+- Email pengelola bawaan pada kode Worker: `injectorbrutality@gmail.com`.
+- Website menerima alamat email tersebut pada kolom Email terdaftar.
+- Tidak perlu membuat Secret `ALLOWED_EMAIL` jika memakai email bawaan ini. Jika Secret `ALLOWED_EMAIL` sudah ada, nilainya akan dipakai sebagai pengganti email bawaan.
+- Versi ini tidak menggunakan Secret `BUILD_KEY`.
+
+**Catatan keamanan penting:** ini hanya mencocokkan teks email, bukan mengirim OTP atau membuktikan kepemilikan inbox. Siapa pun yang mengetahui alamat email tersebut dapat mengetikkannya. Untuk builder publik, cara ini bukan autentikasi yang kuat.
