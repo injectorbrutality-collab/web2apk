@@ -1,7 +1,9 @@
-const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, X-Builder-Key"};
+const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, X-Builder-Email"};
 const json=(d,s=200)=>new Response(JSON.stringify(d),{status:s,headers:{"Content-Type":"application/json; charset=utf-8",...cors}});
 export default {async fetch(request,env){const u=new URL(request.url);if(request.method==="OPTIONS")return new Response(null,{headers:cors});if(u.pathname==="/api/health")return json({ok:true,service:"WEB TO APK"});if(u.pathname==="/api/build"&&request.method==="POST"){
-if(!env.BUILD_KEY||request.headers.get("X-Builder-Key")!==env.BUILD_KEY)return json({error:"Kunci akses salah."},401);
+const submittedEmail=String(request.headers.get("X-Builder-Email")||"").trim().toLowerCase();
+const allowedEmail=String(env.ALLOWED_EMAIL||"injectorbrutality@gmail.com").trim().toLowerCase();
+if(!allowedEmail||!submittedEmail||submittedEmail!==allowedEmail)return json({error:"Email tidak diizinkan."},401);
 if(!env.GH_TOKEN||!env.GH_OWNER||!env.GH_REPO||!env.GH_WORKFLOW)return json({error:"Konfigurasi GitHub Worker belum lengkap."},500);
 let b;try{b=await request.json()}catch{return json({error:"Data tidak valid."},400)}
 let site=String(b.url||"").trim(),name=String(b.app_name||"Website App").trim().replace(/[<>]/g,"").slice(0,28),pkg=String(b.package_name||"").trim(),icon=String(b.icon_data||"").trim(),theme=String(b.theme_color||"#2563eb"),splash=String(b.splash_color||"#ffffff");
